@@ -1,7 +1,8 @@
 import './Header.css';
 
-function Header() {
-    return (
+function Header()
+{
+    return(
         <div className='header'>
             <div className='wrap'>
                 <div className='logo'>Video</div>

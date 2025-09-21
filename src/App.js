@@ -1,15 +1,12 @@
-import Header from './layout/Header';
-import Footer from './layout/Footer';
-import Main from './layout/Main';
 import logo from './logo.svg';
+import Header from './layout/Header.js';
+import Footer from './layout/Footer.js';
+import Main from './layout/Main.js';
 import './App.css';
 
 function App() {
   return (
     <div className="App">
-      <Header />
-      <Main />
-      <Footer />
       {/* <header className="App-header">
         <img src={logo} className="App-logo" alt="logo" />
         <p>
@@ -24,6 +21,9 @@ function App() {
           Learn React
         </a>
       </header> */}
+      <Header />
+      <Main />
+      <Footer />
     </div>
   );
 }

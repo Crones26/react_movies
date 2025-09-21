@@ -1,23 +1,23 @@
-import Movie from "./Movie";
+import Movie from './Movie.js';
 import './MovieList.css';
 
 function MovieList(props)
 {
-    const {movies = []} = props;
+    const {movies = [] } = props;
+    console.log(movies);
 
     return(
-        <div className="movies">
+        <div className='movies'>
             {
                 movies.map
                 (
                     movie =>
                     {
-                        return <Movie key={movie.imbdID} {...movie} />
+                        return <Movie key={movie.imdbID} {...movie} />
                     }
                 )
             }
         </div>
     )
 }
-
 export default MovieList;

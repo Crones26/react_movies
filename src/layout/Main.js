@@ -1,106 +1,80 @@
 import React from 'react';
-import Preloader from '../components/Preloader';
-import MovieList from '../components/MovieList';
+import Preloader from '../components/Preloader.js';
+import MovieList from '../components/MovieList.js';
+import Search from '../components/Search.js';
 import './Main.css';
 
-class Main extends React.Component {
-    state = {
-        movies: [],
-        searchTerm: '',
-        isLoading: false,
-        error: null
+class Main extends React.Component
+{
+    state = { movies:[], loading:false, type:"all", count:0 }
+    constructor(props)
+    {
+        super(props);
+        this.setState({loading:true})
+        fetch(`https://omdbapi.com/?apikey=94dbc433&s=Matrix`)
+        .then(response => response.json())
+        .then
+        (
+            data => 
+            {
+                if(data.Response === "True")this.setState({movies: data.Search, loading:false, count:data.totalResults });
+                else this.setState({movies:[], loading:false, count:data.totalResults });
+            }
+        )
+        console.log("\n================= Constructor =========================\n");
+        console.log(this.state);
     }
-    componentDidMount() {
-        this.fetchMovies(this.state.searchTerm);
+    componentDidMount()
+    {
+        // fetch('https://omdbapi.com/?apikey=94dbc433&s=Matrix')
+        // .then(response => response.json())
+        // .then(data => this.setState({movies:data.Search, loading:false, count:data.totalResults}))
+        this.setState({loading:true})
+        fetch(`https://omdbapi.com/?apikey=94dbc433&s=Matrix`)
+        .then(response => response.json())
+        .then
+        (
+            data => 
+            {
+                if(data.Response === "True")this.setState({movies: data.Search, loading:false, count:data.totalResults });
+                else this.setState({movies:[], loading:false, count:data.totalResults });
+            }
+        )
+        console.log("\n================= componentDidMount =========================\n");
+        console.log(this.state);
     }
-
-    //Функция для получения фильмов
-    fetchMovies = (searchTerm) => {
-        this.setState({ isLoading: true, error: null });
-
-        fetch(`https://www.omdbapi.com/?i=tt3896198&apikey=dbe5de73&s=${encodeURIComponent(searchTerm)}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Ошибка сети');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.Response === 'True') {
-                    this.setState({
-                        movies: data.Search || [],
-                        isLoading: false
-                    });
-                }
-                else {
-                    this.setState({
-                        movies: [],
-                        isLoading: false,
-                        error: data.Error || 'Фильмы не найдены'
-                    });
-                }
-            })
-            .catch(error => {
-                this.setState({
-                    isLoading: false,
-                    error: 'Произошла ошибка при загрузке данных'
-                });
-            });
+    searchMovie = (str, type = 'all', page) =>
+    {
+        this.setState({loading:true})
+        fetch(`https://omdbapi.com/?apikey=94dbc433&s=${str.trim()}${type !== 'all' ? `&type=${type}` : ''}${`&page=${page}`}`)
+        .then(response => response.json())
+        .then
+        (
+            data => 
+            {
+                if(data.Response === "True")this.setState({movies: data.Search, loading:false, count:data.totalResults });
+                else this.setState({movies:[], loading:false, count:data.totalResults });
+            }
+        )
+        
+            // this.setState({loading:false});
     }
-
-    // Обработчик изменения поля поиска
-    handleSearchChange = (event) => {
-        this.setState({ searchTerm: event.target.value });
-    }
-
-    //Обработчик отправки формы поиска
-    handleSearchSubmit = (event) => {
-        event.preventDefault();
-        if (this.state.searchTerm.trim()) {
-            this.fetchMovies(this.state.searchTerm.trim());
-        }
-    }
-
-    render() {
-        const { movies, searchTerm, isLoading, error } = this.state;
-
-        return (
+    render()
+    {
+        console.log("\n====================== Main render ======================\n");
+        console.log(this.state);
+        return(
             <div className='main'>
                 <div className='wrap'>
-                    <form onSubmit={this.handleSearchSubmit} className='search-form'>
-                        <input
-                            type="text"
-                            value={searchTerm}
-                            onChange={this.handleSearchChange}
-                            placeholder='Введите название фильма...'
-                            className='search-input'
-                        />
-                        <button type='submit' className='search-button'>
-                            Поиск
-                        </button>
-                    </form>
-
-                    {isLoading && <Preloader />}
-
-                    {error && !isLoading && (
-                        <div className='error-message'>
-                            {error}
-                        </div>
-                    )}
-
-                    {!isLoading && !error && movies.length > 0 && (
-                        <MovieList movies={movies} />
-                    )}
-
-                     {!isLoading && !error && movies.length === 0 && (
-                        <div className="no-results">
-                            Введите запрос.
-                        </div>
-                    )}
+                    <Search searchMovie={this.searchMovie} totalCount={this.state.count} />
+                    {
+                        !this.state.loading && this.state.movies.length ? <MovieList movies={this.state.movies} /> : <Preloader />
+                        // if(!this.state.loading)
+                        //     this.state.movies.length ? <MovieList movies={this.state.movies} /> : <Preloader />
+                    }
                 </div>
             </div>
         )
     }
 }
-
 export default Main;
